@@ -1,0 +1,59 @@
+# Qiime2 2022.11
+
+# Trimmed, filtered sequences, exported after DADA2 in R
+qiime tools import \
+  --input-path FieldB-ITS2-repseqs-hash.fasta \
+  --output-path FieldB-ITS2-repseq.qza \
+  --type 'FeatureData[Sequence]'
+
+# Visualizing sequences 
+qiime feature-table tabulate-seqs \
+  --i-data FieldB-ITS2-repseq.qza \
+  --o-visualization FieldB-ITS2-repseq.qzv  
+  
+  
+# Feature table
+echo -n "#OTU Table" | cat - FieldB-ITS2-featuretable-hash.txt > FieldB-ITS2-featuretable-biom.txt
+
+biom convert -i FieldB-ITS2-featuretable-biom.txt -o FieldB-ITS2-featuretable.biom --table-type="OTU table" --to-hdf5
+
+qiime tools import \
+--input-path FieldB-ITS2-featuretable.biom \
+--type 'FeatureTable[Frequency]' \
+--input-format BIOMV210Format \
+--output-path FieldB-ITS2-repseqtable.qza
+
+# Make visualization file
+qiime feature-table summarize \
+  --i-table FieldB-ITS2-repseqtable.qza \
+  --o-visualization FieldB-ITS2-repseqtable.qzv 
+ 
+# 53 samples, 4267 features, 7.9M reads
+# 1351 - 211,718 reads/sample
+
+
+############################################################################################################################
+
+
+# Taxonomy assignment
+# UNITE 8.2
+
+qiime feature-classifier classify-consensus-blast \
+  --i-query FieldB-ITS2-repseq.qza \
+  --i-reference-reads unite-ver8-99-seqs-04.02.2020.qza \
+  --i-reference-taxonomy unite-ver8-99-tax-04.02.2020.qza \
+  --o-classification FieldB-ITS2-classification.qza \
+  --o-search-results FieldB-ITS2-classresults.qza \
+  --p-perc-identity 0.98 \
+  --verbose
+  
+# Visualize taxonomy data in qiime2
+qiime metadata tabulate \
+  --m-input-file FieldB-ITS2-classification.qza \
+  --o-visualization FieldB-classification.qzv
+  
+qiime taxa barplot \
+  --i-table FieldB-ITS2-repseqtable.qza \
+  --i-taxonomy FieldB-ITS2-classification.qza \
+  --m-metadata-file FieldB-ITS2-metadata.txt \
+  --o-visualization FieldB-ITS2-barplot.qzv
