@@ -1,0 +1,91 @@
+# Qiime2 2022.11
+
+# Filtered non-fungal ASVs
+qiime taxa filter-table \
+  --i-table FieldB-ITS2-repseqtable.qza \
+  --i-taxonomy FieldB_classification99-ITS2.qza \
+  --p-exclude k__Viridiplantae,Unassigned,k__Rhizaria,k__Metazoa,k__Alveolata,k__Protista,k__unidentified \
+  --o-filtered-table FieldB-ITS2-repseqtable-fungi
+
+qiime feature-table summarize \
+  --i-table FieldB-ITS2-repseqtable-fungi.qza \
+  --o-visualization FieldB-ITS2-repseqtable-fungi.qzv  
+  
+qiime taxa barplot \
+  --i-table FieldB-ITS2-repseqtable-fungi.qza \
+  --i-taxonomy FieldB_classification99-ITS2.qza \
+  --m-metadata-file FieldB-ITS2-metadata.txt \
+  --o-visualization FieldB-ITS2-repseqtable-fungi-barplot.qzv  
+  
+# 53 samples, 2,386 features, 5.9M reads
+# 630 - 185,838 reads/sample
+
+
+# Filtered rare ASVs based on low occurrence and cumulative abundance
+qiime tools export \
+  --input-path FieldB-ITS2-repseqtable-fungi.qza \
+  --output-path exported-FieldB-ITS2-repseqtable-fungi
+  
+cd exported-FieldB-ITS2-repseqtable-fungi  
+
+biom convert -i feature-table.biom -o FieldB-ITS2-repseqtable-fungi.txt --to-tsv
+
+# Saved all changes to FieldB-ITS2-repseqtable-fungi.xlsx
+
+
+# Filtered ASVs with <180 reads across <5 samples
+qiime feature-table filter-features \
+  --i-table FieldB-ITS2-repseqtable-fungi.qza \
+  --p-min-frequency 180 \
+  --p-min-samples 5 \
+  --o-filtered-table FieldB-ITS2-repseqtable-fungi-180-5.qza
+  
+# Summarize feature table
+qiime feature-table summarize \
+  --i-table FieldB-ITS2-repseqtable-fungi-180-5.qza \
+  --m-sample-metadata-file FieldB-ITS2-metadata.txt \
+  --o-visualization FieldB-ITS2-repseqtable-fungi-180-5.qzv
+  
+qiime taxa barplot \
+  --i-table FieldB-ITS2-repseqtable-fungi-180-5.qza \
+  --i-taxonomy classification-QSadj-notrim-ITS2-Vos.qza \
+  --m-metadata-file FieldB-ITS2-metadata.txt \
+  --o-visualization barplot-FieldB-ITS2-repseqtable-fungi-180-5.qzv
+  
+# 53 samples, 159 features, 4.3M reads
+# 290 - 162,566 reads/sample
+
+
+# Filtered FieldB-13 because of low seq depth
+# Kept bulk soil samples despite low seq depth
+# Implications discussed in manuscript
+
+qiime feature-table filter-samples \
+  --i-table FieldB-ITS2-repseqtable-fungi-180-5.qza \
+  --m-metadata-file FieldB-ITS2-metadata-filtered.txt \
+  --o-filtered-table FieldB-ITS2-repseqtable-fungi-180-5-filtered.qza
+  
+qiime feature-table summarize \
+  --i-table FieldB-ITS2-repseqtable-fungi-180-5-filtered.qza \
+  --m-sample-metadata-file FieldB-ITS2-metadata-filtered.txt \
+  --o-visualization FieldB-ITS2-repseqtable-fungi-180-5-filtered.qzv 
+  
+# 52 samples, 159 features, 4.3M reads
+# 290 - 162,566 reads/sample
+
+############################################################################################################################
+
+# Export data for use in R
+qiime tools export \
+  --input-path FieldB-ITS2-repseqtable-fungi-180-5-filtered.qza \
+  --output-path exported-FieldB-ITS2-repseqtable-fungi-180-5-filtered
+  
+cd exported-FieldB-ITS2-repseqtable-fungi-180-5-filtered  
+
+biom convert -i feature-table.biom -o FieldB-ITS2-repseqtable-fungi-180-5-filtered.txt --to-tsv
+
+# Make sure that top empty row is not present
+# Add taxonomy as new column
+# Transform into .biom
+
+biom convert -i FieldB-ITS2-repseqtable-fungi-180-5-filtered.txt -o FieldB-ITS2-repseqtable-fungi-180-5-filtered-taxonomy.biom --table-type="OTU table" --to-hdf5 
