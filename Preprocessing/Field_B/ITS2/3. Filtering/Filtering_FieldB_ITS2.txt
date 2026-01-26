@@ -3,7 +3,7 @@
 # Filtered non-fungal ASVs
 qiime taxa filter-table \
   --i-table FieldB-ITS2-repseqtable.qza \
-  --i-taxonomy FieldB_classification99-ITS2.qza \
+  --i-taxonomy FieldB-ITS2-classification.qza \
   --p-exclude k__Viridiplantae,Unassigned,k__Rhizaria,k__Metazoa,k__Alveolata,k__Protista,k__unidentified \
   --o-filtered-table FieldB-ITS2-repseqtable-fungi
 
@@ -13,7 +13,7 @@ qiime feature-table summarize \
   
 qiime taxa barplot \
   --i-table FieldB-ITS2-repseqtable-fungi.qza \
-  --i-taxonomy FieldB_classification99-ITS2.qza \
+  --i-taxonomy FieldB-ITS2-classification.qza \
   --m-metadata-file FieldB-ITS2-metadata.txt \
   --o-visualization FieldB-ITS2-repseqtable-fungi-barplot.qzv  
   
@@ -48,7 +48,7 @@ qiime feature-table summarize \
   
 qiime taxa barplot \
   --i-table FieldB-ITS2-repseqtable-fungi-180-5.qza \
-  --i-taxonomy classification-QSadj-notrim-ITS2-Vos.qza \
+  --i-taxonomy FieldB-ITS2-classification.qza \
   --m-metadata-file FieldB-ITS2-metadata.txt \
   --o-visualization barplot-FieldB-ITS2-repseqtable-fungi-180-5.qzv
   
@@ -73,9 +73,12 @@ qiime feature-table summarize \
 # 52 samples, 159 features, 4.3M reads
 # 290 - 162,566 reads/sample
 
+
 ############################################################################################################################
 
+
 # Export data for use in R
+
 qiime tools export \
   --input-path FieldB-ITS2-repseqtable-fungi-180-5-filtered.qza \
   --output-path exported-FieldB-ITS2-repseqtable-fungi-180-5-filtered
