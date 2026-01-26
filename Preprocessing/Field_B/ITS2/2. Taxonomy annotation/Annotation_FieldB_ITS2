@@ -28,8 +28,8 @@ qiime feature-table summarize \
   --i-table FieldB-ITS2-repseqtable.qza \
   --o-visualization FieldB-ITS2-repseqtable.qzv 
  
-# 53 samples, 4267 features, 7.9M reads
-# 1351 - 211,718 reads/sample
+# 53 samples, 4,267 features, 7.9M reads
+# 1,351 - 211,718 reads/sample
 
 
 ############################################################################################################################
