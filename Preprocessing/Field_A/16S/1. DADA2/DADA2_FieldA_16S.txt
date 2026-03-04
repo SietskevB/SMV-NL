@@ -1,0 +1,104 @@
+# In Qiime2
+# To remove amplification primer sequences
+# And trim sequences based on quality scores
+# And run DADA2
+# Note: samples demultiplexed by seq company, index primer seqs already removed
+# Note2: samples sequenced on Illumina MiSeq, not necessary to have a custom DADA2 to deal with quality scores
+
+# Qiime version 2022.11
+
+# Import paired-end reads
+qiime tools import \
+  --type 'SampleData[PairedEndSequencesWithQuality]' \
+  --input-path Seq-files \ # CHANGE ME
+  --input-format CasavaOneEightSingleLanePerSampleDirFmt \
+  --output-path FieldA-16S-seq.qza
+  
+# Visualizing sequences
+qiime demux summarize \
+  --i-data FieldA-16S-seq.qza \
+  --o-visualization FieldA-16S-seq.qzv 
+ 
+ 
+############################################################################################################################ 
+
+
+# Remove 16S amplicon primer sequences
+qiime cutadapt trim-paired \
+  --i-demultiplexed-sequences FieldA-16S-seq.qza \
+  --p-front-f CCTACGGGNGGCWGCAG \
+  --p-front-r GACTACHVGGGTATCTAATCC \
+  --p-error-rate 0 \
+  --o-trimmed-sequences FieldA-16S-trimmed.qza \
+  --verbose
+  
+qiime demux summarize \
+  --i-data FieldA-16S-repseq-trimmed.qza \
+  --o-visualization FieldA-16S-repseq-trimmed.qzv
+  
+# Aimed for ~30 bp overlap between fw and rv reads
+# But reads would be too short to merge after trimming low-quality bases
+# Continued with fw reads only
+
+
+############################################################################################################################
+
+
+# Import fw reads
+qiime tools import \
+  --type 'SampleData[SequencesWithQuality]' \
+  --input-path Seq-files/Fw-reads \ # CHANGE ME
+  --input-format CasavaOneEightSingleLanePerSampleDirFmt \
+  --output-path FieldA-16S-fw.qza
+
+# Visualizing sequences
+qiime demux summarize \
+  --i-data FieldA-16S-fw.qza \
+  --o-visualization FieldA-16S-fw.qzv 
+  
+
+############################################################################################################################
+
+
+# Remove 16S amplicon primer sequence
+qiime cutadapt trim-single \
+  --i-demultiplexed-sequences FieldA-16S-fw.qza \
+  --p-front CCTACGGGNGGCWGCAG \
+  --p-error-rate 0 \
+  --o-trimmed-sequences FieldA-16S-fw-trimmed.qza \
+  --verbose
+  
+qiime demux summarize \
+  --i-data FieldA-16S-fw-trimmed.qza \
+  --o-visualization FieldA-16S-fw-trimmed.qzv
+
+
+############################################################################################################################
+
+
+# DADA2
+# Trimmed sequences for quality at length = 149
+
+qiime dada2 denoise-single \
+  --i-demultiplexed-seqs FieldA-16S-fw-trimmed.qza \
+  --p-trunc-len 149 \
+  --p-n-threads 8 \
+  --o-representative-sequences FieldA-16S-fw-repseq.qza \
+  --o-table FieldA-16S-fw-repseqtable.qza \
+  --o-denoising-stats FieldA-16S-fw-repseqstats.qza \
+  --verbose
+  
+qiime feature-table summarize \
+  --i-table FieldA-16S-fw-repseqtable.qza \
+  --o-visualization FieldA-16S-fw-repseqtable.qzv
+
+qiime feature-table tabulate-seqs \
+  --i-data FieldA-16S-fw-repseq.qza \
+  --o-visualization FieldA-16S-fw-repseq.qzv 
+  
+qiime metadata tabulate \
+  --m-input-file FieldA-16S-fw-repseqstats.qza \
+  --o-visualization FieldA-16S-fw-repseqstats.qzv
+  
+# # samples, # features, # total reads
+# min - max reads/sample  
