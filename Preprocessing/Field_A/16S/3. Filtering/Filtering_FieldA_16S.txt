@@ -1,0 +1,82 @@
+# Qiime2 2022.11
+
+# Filtered non-bacterial ASVs
+qiime taxa filter-table \
+  --i-table FieldA-16S-fw-repseqtable.qza \
+  --i-taxonomy FieldA-16S-classification.qza \
+  --p-exclude D_3__Chloroplast,Unassigned,D_0__Archaea,D_4__Mitochondria \
+  --o-filtered-table FieldA-16S-repseqtable-bacteria
+
+qiime feature-table summarize \
+  --i-table FieldA-16S-repseqtable-bacteria.qza \
+  --o-visualization FieldA-16S-repseqtable-bacteria.qzv  
+  
+qiime taxa barplot \
+  --i-table FieldA-16S-repseqtable-bacteria.qza \
+  --i-taxonomy FieldA-16S-classification.qza \
+  --m-metadata-file FieldA-16S-metadata.txt \
+  --o-visualization FieldA-16S-repseqtable-bacteria-barplot.qzv  
+
+# 54 samples, 4,083 features, 2.3M reads
+# 1 - 219,081 reads/sample  
+
+
+# Filtered samples with depth < 12100 reads 
+qiime feature-table filter-samples \
+  --i-table FieldA-16S-repseqtable-bacteria.qza \
+  --p-min-frequency 12100 \
+  --o-filtered-table FieldA-16S-repseqtable-bacteria-filtered.qza
+  
+qiime feature-table summarize \
+  --i-table FieldA-16S-repseqtable-bacteria-filtered.qza \
+  --o-visualization FieldA-16S-repseqtable-bacteria-filtered.qzv  
+
+# 39 samples, 4,024 features, 2.23M reads
+
+
+# Filtered rare ASVs based on low occurrence and cumulative abundance
+qiime tools export --input-path FieldA-16S-repseqtable-bacteria-filtered.qza --output-path exported-FieldA-16S-repseqtable-bacteria-filtered
+
+cd exported-FieldA-16S-repseqtable-bacteria-filtered
+biom convert -i feature-table.biom -o FieldA-16S-repseqtable-bacteria-filtered.txt --to-tsv 
+
+# Saved all changes to FieldA-16S-repseqtable-bacteria-filtered.xlsx  
+
+
+# Filtered ASVs with <51 reads across <3 samples
+qiime feature-table filter-features \
+  --i-table FieldA-16S-repseqtable-bacteria-filtered.qza \
+  --p-min-frequency 51 \
+  --p-min-samples 3 \
+  --o-filtered-table FieldA-16S-repseqtable-bacteria-filtered-51-3.qza
+  
+# Summarize feature table
+qiime feature-table summarize \
+  --i-table FieldA-16S-repseqtable-bacteria-filtered-51-3.qza \
+  --m-sample-metadata-file FieldA-16S-metadata.txt \
+  --o-visualization FieldA-16S-repseqtable-bacteria-filtered-51-3.qzv
+  
+qiime taxa barplot \
+  --i-table FieldA-16S-repseqtable-bacteria-filtered-51-3.qza \
+  --i-taxonomy FieldA-16S-classification.qza \
+  --m-metadata-file FieldA-16S-metadata.txt \
+  --o-visualization barplot-FieldA-16S-repseqtable-bacteria-filtered-51-3.qzv
+
+# 39 samples, 1,837 ASVs, 2M reads
+
+
+############################################################################################################################
+
+
+# Export data for use in R
+qiime tools export --input-path FieldA-16S-repseqtable-bacteria-filtered-51-3.qza --output-path exported-FieldA-16S-repseqtable-bacteria-filtered-51-3 
+
+cd exported-FieldA-16S-repseqtable-bacteria-filtered-51-3
+
+biom convert -i feature-table.biom -o FieldA-16S-repseqtable-bacteria-filtered-51-3.txt --to-tsv
+
+# Make sure that top empty row is not present
+# Add taxonomy as new column
+# Transform to .biom
+
+biom convert -i FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.txt -o FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.biom --table-type="OTU table" --to-hdf5
