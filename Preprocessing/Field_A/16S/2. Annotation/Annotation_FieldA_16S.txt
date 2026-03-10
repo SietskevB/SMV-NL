@@ -1,0 +1,26 @@
+# Qiime2 2022.11
+
+# Continued with output from DADA2 in Qiime2
+
+# Taxonomy assignment
+# Silva 1.32
+
+qiime feature-classifier classify-consensus-blast \
+  --i-query FieldA-16S-fw-repseq.qza \
+  --i-reference-reads silva_132_99_16S_V3V4only.qza \
+  --i-reference-taxonomy consensus_16S_taxonomy_7_levels.qza \
+  --o-classification FieldA-16S-classification.qza \
+  --o-search-results FieldA-16S-classresults.qza \
+  --p-perc-identity 0.98 \
+  --verbose
+  
+# Visualize taxonomy data in qiime2
+qiime metadata tabulate \
+  --m-input-file FieldA-16S-classification.qza \
+  --o-visualization FieldA-16S-classification.qzv
+
+qiime taxa barplot \
+  --i-table FieldA-16S-fw-repseqtable.qza \
+  --i-taxonomy FieldA-16S-classification.qza \
+  --m-metadata-file FieldA-16S-metadata.txt \
+  --o-visualization FieldA-16S-barplot.qzv
