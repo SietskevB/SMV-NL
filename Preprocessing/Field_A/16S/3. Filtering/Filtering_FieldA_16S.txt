@@ -10,12 +10,6 @@ qiime taxa filter-table \
 qiime feature-table summarize \
   --i-table FieldA-16S-repseqtable-bacteria.qza \
   --o-visualization FieldA-16S-repseqtable-bacteria.qzv  
-  
-qiime taxa barplot \
-  --i-table FieldA-16S-repseqtable-bacteria.qza \
-  --i-taxonomy FieldA-16S-classification.qza \
-  --m-metadata-file FieldA-16S-metadata.txt \
-  --o-visualization FieldA-16S-repseqtable-bacteria-barplot.qzv  
 
 # 54 samples, 4,083 features, 2.3M reads
 # 1 - 219,081 reads/sample  
@@ -56,12 +50,6 @@ qiime feature-table summarize \
   --m-sample-metadata-file FieldA-16S-metadata.txt \
   --o-visualization FieldA-16S-repseqtable-bacteria-filtered-51-3.qzv
   
-qiime taxa barplot \
-  --i-table FieldA-16S-repseqtable-bacteria-filtered-51-3.qza \
-  --i-taxonomy FieldA-16S-classification.qza \
-  --m-metadata-file FieldA-16S-metadata.txt \
-  --o-visualization barplot-FieldA-16S-repseqtable-bacteria-filtered-51-3.qzv
-
 # 39 samples, 1,837 ASVs, 2M reads
 
 
