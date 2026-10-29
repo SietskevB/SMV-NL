@@ -6,7 +6,7 @@ feature.bulk.A <- merge_phyloseq(feature.bulk.A, metadata.A)
 colnames(tax_table(feature.bulk.A)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
 
 # Without bulk soil samples
-feature.nb.A <- subset_samples(feature.bulk.A, Sample_Type != "bulk")
+feature.nb.A <- subset_samples(feature.bulk.A, Sample_Type != "Bulk")
 
 
 # Data: field B, 16S
@@ -17,7 +17,7 @@ feature.bulk.B <- merge_phyloseq(feature.bulk.B, metadata.B)
 colnames(tax_table(feature.bulk.B)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
 
 # Without bulk soil samples
-feature.nb.B <- subset_samples(feature.bulk.B, Sample_Type != "bulk")
+feature.nb.B <- subset_samples(feature.bulk.B, Sample_Type != "Bulk")
 
 
 # 2A
