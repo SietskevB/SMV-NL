@@ -1,0 +1,153 @@
+# Data: field A, 16S
+metadata.A <- import_qiime_sample_data("FieldA-16S-metadata.txt")
+
+feature.bulk.A <- import_biom(BIOMfilename = "FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.biom")
+feature.bulk.A <- merge_phyloseq(feature.bulk.A, metadata.A)
+colnames(tax_table(feature.bulk.A)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Without bulk soil samples
+feature.nb.A <- subset_samples(feature.bulk.A, Sample_Type != "bulk")
+
+
+# Data: field B, 16S
+metadata.B <- import_qiime_sample_data("FieldB-16S-metadata.txt")
+
+feature.bulk.B <- import_biom(BIOMfilename = "FieldB-16S-repseqtable-bacteria-filtered-40-4-taxonomy.biom")
+feature.bulk.B <- merge_phyloseq(feature.bulk.B, metadata.B)
+colnames(tax_table(feature.bulk.B)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Without bulk soil samples
+feature.nb.B <- subset_samples(feature.bulk.B, Sample_Type != "bulk")
+
+
+# 2A
+# Field A, Jaccard
+
+dist.jac <- phyloseq::distance(feature.nb.A, "jaccard", binary = TRUE) # presence absence, does not need relative abundance
+ord.jac <- ordinate(feature.nb.A, "PCoA", dist.jac)
+
+# Export plot
+PCoA.jac = plot_ordination(feature.nb.A, ord.jac, type="samples") +
+  geom_point(aes(color=Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#ebaac7", "#a6426f"), labels = c("Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [21.3%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [7.5%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("2A_fieldA_Jaccard.svg", PCoA.jac, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Statistics 2A: pairwise ADONIS
+# On data incl. bulk samples
+# Note that R2 does not change if you exclude bulk samples, only padj
+# Full results in Table S6
+pairwise.adonis(dist.jac, factors = sample_data(feature.bulk.A)$Sample_Type,
+                          sim.method = "jaccard", perm = 999, p.adjust.m = "fdr")
+
+
+
+# 2B
+# Field A, Bray-Curtis
+
+# Calculate relative abundances
+feature.rel = transform_sample_counts(feature.nb.A, function(x) {x/sum(x)})
+
+# Rearrange levels in Sample_Type
+feature.rel@sam_data$Sample_Type <- factor(feature.rel@sam_data$Sample_Type, levels = c("Healthy", "Infected"))
+
+# Calculate ordination variable with relative data
+ord.bray <- ordinate(feature.rel, "PCoA", "bray")
+
+# Export plot
+PCoA.bray = plot_ordination(feature.rel, ord.bray, type="samples") +
+  geom_point(aes(color=Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#84c5cc", "#096a75"), labels = c("Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [17.6%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [13.2%] \n") + # specifically formatted in final figure for spacing with y axis
+  scale_y_continuous(breaks = seq(from = -0.2, to = 0.2, by = 0.1), limits = c(-0.22, 0.2)) +
+  scale_x_continuous(breaks = seq(from = -0.2, to = 0.2, by = 0.1), limits = c(-0.25, 0.25)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("2B_fieldA_BrayCurtis.svg", PCoA.bray, width = 400, height = 280, units = "mm", dpi = 1200)
+
+# Statistics 2B: pairwise ADONIS
+# On data incl. bulk samples
+# Note that R2 does not change if you exclude bulk samples, only padj
+# Full results in Table S5
+
+feature.rel = transform_sample_counts(feature.bulk.A, function(x) {x/sum(x)})
+dist.bray <- phyloseq::distance(feature.rel, method = "bray")
+
+pairwise.adonis(x = dist.bray, factors = sample_data(feature.rel)$Sample_Type, 
+                        sim.method = "bray", perm = 999, p.adjust.m = "fdr")
+
+
+# 2C
+# Field B, Jaccard
+
+dist.jac <- phyloseq::distance(feature.nb.B, "jaccard", binary = TRUE) # presence absence, does not need relative abundance
+ord.jac <- ordinate(feature.nb.B, "PCoA", dist.jac)
+
+# Export plot
+PCoA.jac = plot_ordination(feature.nb.B, ord.jac, type="samples") +
+  geom_point(aes(color=Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#ebaac7", "#a6426f"), labels = c("Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [13.9%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [7.2%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("2C_fieldB_Jaccard.svg", PCoA.jac, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Statistics 2C: pairwise ADONIS
+# On data incl. bulk samples
+# Note that R2 does not change if you exclude bulk samples, only padj
+# Full results in Table S6
+pairwise.adonis(dist.jac, factors = sample_data(feature.nb.B)$Sample_Type,
+                          sim.method = "jaccard", perm = 999, p.adjust.m = "fdr")
+
+
+
+# 2D
+# Field B, Bray Curtis
+
+# Calculate relative abundances
+feature.rel = transform_sample_counts(feature.nb.B, function(x) {x/sum(x)})
+
+# Rearrange levels in Sample Type
+feature.rel@sam_data$Sample_Type <- factor(feature.rel@sam_data$Sample_Type, levels = c("Healthy", "Infected"))
+
+# Calculate ordination variable with relative data
+ord.bray <- ordinate(feature.rel, "PCoA", "bray")
+
+# Export plot
+PCoA.bray = plot_ordination(feature.rel, ord.bray, type="samples") +
+  geom_point(aes(color=Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#ebaac7", "#a6426f"), labels = c("Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [15.3%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [10.8%] \n") + # specifically formatted in final figure for spacing with y axis
+  scale_y_continuous(breaks = seq(from = -0.2, to = 0.2, by = 0.1), limits = c(-0.2, 0.2)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("2D_fieldB_BrayCurtis.svg", PCoA.bray, width = 400, height = 280, units = "mm", dpi = 1200)
+
+# Statistics 2D: pairwise ADONIS
+# On data incl. bulk samples
+# Note that R2 does not change if you exclude bulk samples, only padj
+# Full results in Table S6
+
+feature.rel = transform_sample_counts(feature.bulk.B, function(x) {x/sum(x)})
+dist.bray <- phyloseq::distance(feature.rel, method = "bray")
+
+pairwise.adonis(x = dist.bray, factors = sample_data(feature.rel)$Sample_Type, 
+                        sim.method = "bray", perm = 999, p.adjust.m = "fdr")
