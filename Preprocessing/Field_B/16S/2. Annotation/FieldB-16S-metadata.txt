@@ -1,4 +1,4 @@
-sampleid	Sample_Name	Treatment	Sample_weight	Nodules	GPSN	GPSO	Root_weight
+sampleid	Sample_Name	Sample_Type	Sample_weight	Nodules	GPSN	GPSO	Root_weight
 FieldB-b1-16S_000000000-JK88B	FieldBB1	Bulk	NA	No	4670	6628	NA
 FieldB-b10-16S_000000000-JK88B	FieldBB10	Bulk	NA	No	4336	6612	NA
 FieldB-b2-16S_000000000-JK88B	FieldBB2	Bulk	NA	No	4587	6407	NA
