@@ -88,10 +88,6 @@ setDT(data.count, keep.rownames = TRUE)
 colnames(data.count) <- c("ID", "ANCOM", "DESeq2", "Fisher", "Simper", "Spearman", "Struczero", "Total")
 
 
-###################################################################################################################
-
-
-# Heatmap with features detected by at least 1 method
 # Filter features detected by at least 1 method
 data.filt2 <- subset(data.filt, data.filt$ANCOM < 0.05 | data.filt$DESeq2 < 0.05 |
                        data.filt$Fisher < 0.05 | data.filt$Simper < 0.05 |
