@@ -1,4 +1,4 @@
-# R 3.6.1
+# R 4.2.2
 
 library(phyloseq) # 1.30.0
 library(microbiome) # 1.8.0; ANCOM-BC
