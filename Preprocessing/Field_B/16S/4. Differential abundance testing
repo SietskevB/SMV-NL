@@ -17,7 +17,7 @@ library(jmuOutlier) # 2.2; Spearman rank correlations
 
 
 # Field B, 16S
-# Similar code to other fields, but separated for clarity
+# Similar code to other field and data type, but separated for clarity
 
 setwd("yourdirectory") # CHANGE ME
 
