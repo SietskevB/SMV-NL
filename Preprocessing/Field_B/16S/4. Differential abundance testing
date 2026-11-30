@@ -94,10 +94,7 @@ res <- arrange(res, diff.abn, by.group= TRUE)
 res <- format(res, scientific = FALSE)
 res <- as.data.frame(res)
 
-write.csv(res, "FieldB-16S-ANCOM.csv") # CHANGE ME
-
-# 5 DA
-# And 1224 structural zeroes
+write.csv(res, "FieldB-16S-ANCOM.csv")
 
 
 ###################################################################################################################
@@ -125,15 +122,9 @@ alpha = 0.05
 sigtab = noshrink.deseq[which(noshrink.deseq$padj < alpha), ] 
 sigtab = cbind(as(sigtab, "data.frame"), as(tax_table(data.nb)[rownames(sigtab), ], "matrix"))
 
-head(sigtab) 
-dim(sigtab)
-
-# 18 differentially abundant ASVs
-# with small log2FC
-
 # Export data
-data.exp <- lfc.deseq@listData
-row <- lfc.deseq@rownames
+data.exp <- noshrink.deseq@listData
+row <- noshrink.deseq@rownames
 data.exp <- as.data.frame(data.exp)
 row.names(data.exp) <- row
 
@@ -166,7 +157,7 @@ cnti <- group_by(newdf, OTU) %>% summarize(sum(cnti))
 newdf <- merge(cnth, cnti, by="OTU")
 newdf <- as.data.frame(newdf)
 
-# Rename ugly colnames
+# Rename colnames
 names(newdf)[2] <- "cnth"
 names(newdf)[3] <- "cnti"
 
@@ -191,11 +182,8 @@ newdf$fisher_p_both <- apply(newdf, 1,
 
 newdf$padj <- p.adjust(newdf$fisher_p_both, method = "fdr", n = length(newdf$fisher_p_both))
 
-
 # Export data
 write.csv(newdf, "FieldB-16S-Fisher.csv")
-
-# 0 ASVs DA
 
 
 ###################################################################################################################
@@ -230,7 +218,7 @@ names(data.df)[1] <- "sample"
 
 # Rearrange rows, use sample names as rownames
 data.df <- arrange(data.df, sample)
-data.df <- column_to_rownames(data.df, var = "sample")
+data.df <- tibble::column_to_rownames(data.df, var = "sample")
 
 
 # Set seed
@@ -248,8 +236,6 @@ simdf$padj = p.adjust(simdf$p, method = "fdr")
 
 # Export results
 write.csv(simdf, file = "FieldB-16S-Simper.csv")
-
-# 0 ASVs contributing to separation healthy and infected samples
 
 
 ###################################################################################################################
@@ -328,8 +314,6 @@ for (i in x1) {
 r.df <- t(as.data.frame(r))
 
 write.csv(r.df, file = "FieldB-16S-Spearman-R2.csv")
-
-# 15 ASVs correlated with infection (p.adj < 0.05)
 
 
 ###################################################################################################################
