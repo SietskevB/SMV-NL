@@ -3,9 +3,13 @@ library(data.table) # 1.14.2
 library(RColorBrewer) # 1.1.2
 library(ggplot2) # 3.4.2
 library(tidyheatmaps) # 0.0.0.9000
+# library(stats)
+# library(rstatix)
 
-theme_set(theme_bw()) # sets background of plots to white with a grid
-theme_set(theme_classic()) # no grid
+setwd("/mnt/scratch/sietske/FieldB")
+
+theme_set(theme_bw()) #sets background of plots to white with a grid
+theme_set(theme_classic()) #no grid
 
 RNGkind(sample.kind = "Rejection")
 
@@ -104,11 +108,11 @@ data.filt2 <- filter(data.filt2, (data.filt2$Struczero == "Yes" & (data.filt2$Fi
 
 # Calculate relative abundances of complete ASV table
 # In percentages
-feature.rel = transform_sample_counts(feature.nb, function(x) {x/sum(x) * 100})
+feature.rel = transform_sample_counts(data.nb, function(x) {x/sum(x) * 100})
 
 # Filter relative feature table for this specific heatmap
 ID <- as.vector(data.filt2$ID)
-allTaxa <- taxa_names(feature.nb)
+allTaxa <- taxa_names(data.nb)
 subTaxa <- allTaxa[(allTaxa %in% ID)]
 abun.filt <- prune_taxa(subTaxa, feature.rel)
 
@@ -247,18 +251,265 @@ hmap <- tidy_heatmap(df = feat.plot.sort,
                                              DESeq2, ANCOM),
                           cluster_rows = TRUE,
                           gaps_col = Sample_Type,
-                          # cutree_rows = 7,
                           annotation_colors = ann.colors,
                           color_legend_n = 10,
-                          #colors = c("#20448c", "#ffedb5", "#d63113"),
                           colors = mapcol,
                           cellwidth = 15.0,
                           cellheight = 10.0,
                           angle_col= c("90"),
                           display_numbers = FALSE,
                           fontsize = 6,
-                          #clustering_distance_rows ="euclidean",
                           show_colnames = TRUE,
                           annotation_names_col = TRUE,
                           width = 20,
                           filename = "Fig4-fieldA.pdf")
+
+
+##########################################################################
+
+
+# Fig. 4, bottom heatmap
+# Field B, differential abundance results from 16S data
+
+# Metadata
+metadata <- import_qiime_sample_data("FieldB-16S-metadata.txt")
+
+# Abundance data
+data <- import_biom(BIOMfilename = "FieldB-16S-repseqtable-bacteria-filtered-40-4-taxonomy.biom")
+data <- merge_phyloseq(data, metadata)
+colnames(tax_table(data)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Without bulk soil
+data.nb <- subset_samples(data, Sample_Type != "Bulk")
+
+
+# Differential testing results
+# ANCOM-bc
+ancom <- read.table("FieldB-16S-ANCOM-heatmap.txt", header = TRUE)
+ancom <- arrange(ancom, ID)
+
+# DESeq2
+des <- read.table("FieldB-16S-DESeq2-heatmap.txt", header = TRUE)
+des <- arrange(des, ID)
+
+# Fisher
+fish <- read.table("FieldB-16S-Fisher-heatmap.txt", header = TRUE)
+fish <- arrange(fish, ID)
+
+# Simper
+simp <- read.table("FieldB-16S-Simper-heatmap.txt", header = TRUE)
+simp <- arrange(simp, ID)
+
+# Spearman
+spear <- read.table("FieldB-16S-Spearman-heatmap.txt", header = TRUE)
+spear <- arrange(spear, ID)
+
+# Combined P-values
+data.filt <- data.frame(matrix(0, ncol = 7, nrow = nrow(ancom)))
+colnames(data.filt) <- c("ID", "ANCOM", "DESeq2", "Fisher", "Simper", "Spearman", "Struczero")
+
+data.filt$ID <- ancom$ID
+data.filt <- arrange(data.filt, ID)
+
+data.filt$ANCOM <- ancom$qval
+data.filt$DESeq2 <- des$padj
+data.filt$Fisher <- fish$padj
+data.filt$Simper <- simp$padj
+data.filt$Spearman <- spear$padj
+data.filt$Struczero <- ancom$struczero
+
+# Calculate for each feature by how many methods they were detected (P < 0.05)
+data.count <- data.frame(matrix(0, ncol = 7, nrow = nrow(ancom)))
+colnames(data.count) <- c("ID", "ANCOM", "DESeq2", "Fisher", "Simper", "Spearman", "Struczero")
+
+data.count$ID <- ancom$ID
+data.count<- arrange(data.count, ID)
+
+data.count$ANCOM <- ifelse(ancom$qval < 0.05, 1, 0)
+data.count$DESeq2 <- ifelse(des$padj < 0.05, 1, 0)
+data.count$Fisher <- ifelse(fish$padj < 0.05, 1, 0)
+data.count$Simper <- ifelse(simp$padj < 0.05, 1, 0)
+data.count$Spearman <- ifelse(spear$padj < 0.05, 1, 0)
+data.count[is.na(data.count)] <- 0
+
+row.names(data.count) <- data.count$ID
+data.count <- subset(data.count, select = -c(ID))
+data.count$total <- rowSums(data.count)
+data.count$Struczero <- ancom$struczero
+setDT(data.count, keep.rownames = TRUE)
+colnames(data.count) <- c("ID", "ANCOM", "DESeq2", "Fisher", "Simper", "Spearman", "Struczero", "Total")
+
+
+# Filter features detected by at least 1 method
+data.filt2 <- subset(data.filt, data.filt$ANCOM < 0.05 | data.filt$DESeq2 < 0.05 |
+                       data.filt$Fisher < 0.05 | data.filt$Simper < 0.05 |
+                       data.filt$Spearman < 0.05)
+
+
+# Filtered for features only detected by ANCOM, marked as structural zero 
+data.filt2 <- filter(data.filt2, (data.filt2$Struczero == "Yes" & (data.filt2$Fisher < 0.05 | data.filt2$Simper < 0.05 | 
+                                                                     data.filt2$DESeq2 < 0.05 | data.filt2$Spearman < 0.05) |
+                                    (data.filt2$Struczero == "No") |
+                                    (data.filt2$DESeq2 < 0.05)))
+
+# Heatmap of relative abundances
+# Calculate relative abundances of complete ASV table
+# In percentages
+feature.rel = transform_sample_counts(data.nb, function(x) {x/sum(x) * 100})
+
+# Filter relative feature table for this specific heatmap
+ID <- as.vector(data.filt2$ID)
+allTaxa <- taxa_names(data.nb)
+subTaxa <- allTaxa[(allTaxa %in% ID)]
+abun.filt <- prune_taxa(subTaxa, feature.rel)
+
+# Turn into a dataframe
+feat.plot <- psmelt(abun.filt)
+
+# Calculate average relative abundance of mock samples
+# Isolate rows with Treatment = mock
+newdf <- filter(feat.plot, Sample_Type == "Healthy")
+
+# Calculate average abundance per OTU
+avgh <- group_by(newdf, OTU) %>% summarize(m = mean(Abundance[which(Abundance >0)]))
+avgh[is.na(avgh)] <- 0
+
+
+# Join column with mean abundance to original dataframe
+feat.plot <- left_join(feat.plot, avgh, by = "OTU")
+feat.plot <- arrange(feat.plot, OTU, .by_group = TRUE)
+
+# Normalize Abundance by m for each row
+# If m = 0, just copy Abundance
+feat.plot$normabun <- ifelse(feat.plot$m == 0, feat.plot$Abundance, feat.plot$Abundance / feat.plot$m)
+
+# Normalize abundance with log10, add pseudocount
+feat.plot$lognormabun <- log10(feat.plot$normabun + 1) # with pseudocount = 1, original zeroes are still zeroes after transformation
+
+# Add detection per method to plot
+# Create yes/no statements for detection of each ASV by each method
+data.count <- data.count[which(data.count$ID %in% data.filt2$ID)]
+
+data.meth <- data.frame(matrix(0, ncol = 8, nrow = nrow(data.filt2)))
+colnames(data.meth) <- c("OTU", "ANCOM", "DESeq2", "Fisher", "Simper", "Spearman", "Structural_zero", "No.methods")
+
+data.meth$OTU <- data.filt2$ID
+data.meth <- arrange(data.meth, OTU)
+
+data.meth$No.methods <- data.count$Total[which(data.meth$OTU == data.count$ID)]
+data.meth$No.methods <- as.factor(data.meth$No.methods)
+
+data.meth$ANCOM <- ifelse(data.count$ANCOM[which(data.meth$OTU == data.count$ID)] == 1, "Yes", "No")
+data.meth$DESeq2 <- ifelse(data.count$DESeq2[which(data.meth$OTU == data.count$ID)] == 1, "Yes", "No")
+data.meth$Fisher <- ifelse(data.count$Fisher[which(data.meth$OTU == data.count$ID)] == 1, "Yes", "No")
+data.meth$Simper <- ifelse(data.count$Simper[which(data.meth$OTU == data.count$ID)] == 1, "Yes", "No")
+data.meth$Spearman <- ifelse(data.count$Spearman[which(data.meth$OTU == data.count$ID)] == 1, "Yes", "No")
+data.meth$Structural_zero <- data.count$Struczero[which(data.meth$OTU == data.count$ID)]
+data.meth[is.na(data.meth)] <- "No"
+
+feat.plot.sort <- left_join(feat.plot, data.meth, by = "OTU")
+
+
+# Add phylum to each ASV
+feat.plot.sort$Phylum <- gsub("D_1__", '', feat.plot.sort$Phylum)
+
+# Sort samples by treatment
+feat.plot.sort <- arrange(feat.plot.sort, Sample_Type, .by_group = TRUE)
+
+
+# Rename sample names
+# Sample ordering
+samvec <- c(
+  "Healthy1", "Healthy2", "Healthy3", "Healthy4", "Healthy5",
+  "Healthy6", "Healthy7", "Healthy8", "Healthy9", "Healthy10",
+  "Healthy11", "Infected1", "Infected2", "Infected3", "Infected4",
+  "Infected5", "Infected6", "Infected7", "Infected8", "Infected9",
+  "Healthy12", "Infected10", "Infected11", "Infected12", "Infected13",
+  "Infected14", "Infected15", "Infected16", "Healthy13", "Infected17",
+  "Healthy14"
+)
+
+# Default factor-level order from the original FieldB names
+original_levels <- levels(factor(as.character(feat.plot.sort$Sample_Name)))
+
+# Create and check the mapping against the actual sample metadata
+sample_map <- tibble(
+  original_name = original_levels,
+  new_name = samvec
+) %>%
+  left_join(
+    feat.plot.sort %>%
+      distinct(
+        original_name = as.character(Sample_Name),
+        Sample_Type = as.character(Sample_Type)
+      ),
+    by = "original_name"
+  ) %>%
+  mutate(mapped_type = sub("[0-9]+$", "", new_name))
+
+
+# Set Healthy levels first, then Infected levels
+sample_levels <- c(
+  paste0("Healthy", 1:14),
+  paste0("Infected", 1:17)
+)
+
+# Apply the mapping and order the samples
+feat.plot.sort <- feat.plot.sort %>%
+  mutate(Sample_Name = as.character(Sample_Name)) %>%
+  left_join(
+    sample_map %>% select(original_name, new_name),
+    by = c("Sample_Name" = "original_name")
+  ) %>%
+  mutate(Sample_Name = factor(new_name, levels = sample_levels)) %>%
+  select(-new_name) %>%
+  arrange(Sample_Name)
+
+
+# Heatmap color scale
+mapcol <- c("#f9f9f9", rev(colorspace::sequential_hcl(5, palette = "YlOrBr")))
+
+# Phylum color annotation
+phylcol <- brewer.pal(n = 9, name = "Paired")
+
+ann.colors <- list(
+  Sample_Type = c(Healthy = "#a3dea0", Infected = "#319c25"),
+  ANCOM = c("Yes" = "#2C1A03", "No" = "#f0f0f0"),
+  DESeq2 = c("Yes" = "#693E07", "No" = "#f0f0f0"),
+  Fisher = c("Yes" = "#A76D20", "No" = "#f0f0f0"),
+  Simper = c("Yes" = "#D39748", "No" = "#f0f0f0"),
+  Spearman = c("Yes" = "#F3C17F", "No" = "#f0f0f0"),
+  Structural_zero = c("Yes" = "#FFAB03", "No" = "#f0f0f0"),
+  Phylum = c("Acidobacteria" = phylcol[1],
+             "Actinobacteria" = phylcol[2],
+             "Bacteroidetes" = phylcol[3],
+             "Chloroflexi" = phylcol[4],
+             "Firmicutes" = phylcol[5],
+             "Patescibacteria" = phylcol[6],
+             "Planctomycetes" = phylcol[7],
+             "Proteobacteria" = phylcol[8],
+             "Verrucomicrobia" = phylcol[9]))
+
+
+# Plot
+hmap <- tidy_heatmap(df = feat.plot.sort,
+                          rows = OTU,
+                          columns = Sample_Name,
+                          values = lognormabun,
+                          annotation_col = c(Sample_Type),
+                          annotation_row = c(Phylum, Structural_zero, Spearman, Simper, Fisher,
+                                             DESeq2, ANCOM),
+                          cluster_rows = TRUE,
+                          gaps_col = Sample_Type,
+                          annotation_colors = ann.colors,
+                          color_legend_n = 10,
+                          colors = mapcol,
+                          cellwidth = 15.0,
+                          cellheight = 10.0,
+                          angle_col= c("90"),
+                          display_numbers = FALSE,
+                          fontsize = 6,
+                          show_colnames = TRUE,
+                          annotation_names_col = TRUE,
+                          width = 20,
+                          filename = "Fig4-fieldB.pdf")
