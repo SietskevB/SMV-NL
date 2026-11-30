@@ -230,7 +230,7 @@ sim <- with(metadata.nb, simper(comm = data.df, group = Sample_Type, permutation
 sim.sum <- summary(sim, ordered = TRUE)
 
 # Extract dataframe
-simdf <- sim.sum[["Healthy_Infected"]]
+simdf <- sim.sum[["Infected_Healthy"]]
 
 # Adjust p-values
 simdf$padj = p.adjust(simdf$p, method = "fdr")
