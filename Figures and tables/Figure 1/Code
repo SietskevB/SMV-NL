@@ -2,7 +2,7 @@
 
 library(dplyr) # 1.0.8
 library(ggplot2) # 3.4.2
-library(stats) # 4.5.2
+library(stats) # 3.6.1
 library(rstatix) # 1.1.0
 
 setwd("/mnt/scratch/sietske/SMV_manuscript")
