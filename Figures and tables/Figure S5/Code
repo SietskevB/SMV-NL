@@ -1,0 +1,268 @@
+# R 3.6.1
+
+library(phyloseq) # 1.30.0
+library(vegan) # 2.5.7
+library(ggplot2) # 3.4.2
+
+theme_set(theme_bw()) #sets background of plots to white with a grid
+theme_set(theme_classic()) #no grid
+
+RNGkind(sample.kind = "Rejection")
+
+
+##########################################################################
+
+
+# Fig. S5A
+# Species accumulation curve: field A, 16S
+
+metadata <- import_qiime_sample_data("FieldA-16S-metadata.txt")
+
+# Data
+data <- import_biom(BIOMfilename = "FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.biom")
+data <- merge_phyloseq(data, metadata)
+colnames(tax_table(data)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Need counts table with absolute counts per sample type
+# Samples in rows, ASVs in columns
+data <- data.frame(t(otu_table(data)))
+
+# Create rarefaction curve 
+# All sample types in 1 object
+data.rare <- rarecurve(data, step = 100, col = "blue", cex = 0.6)
+
+# Perform the next trick to make the nested list into dataframe
+# Which is problematic because list lengths are unequal
+# This code deals with that issue
+indx <- sapply(data.rare, length)
+res <- as.data.frame(do.call(rbind,lapply(data.rare, `length<-`,
+                                          max(indx))))
+
+res <- t(res)
+
+colnames(res) <- rownames(data) # these are in exact same order, but always check
+res <- data.frame(res)
+rownames(res) <- as.integer(attributes(data.rare[[5]])$Subsample) # take sequences from sample with deepest seq depth
+
+res <- tibble::rownames_to_column(res, var = "rowname")
+
+data.plot <- reshape2::melt(res)
+
+data.plot <- na.omit(data.plot)
+data.plot$rowname <- as.integer(data.plot$rowname)
+
+# Add metadata variables
+data.plot$variable <- gsub("\\.", "-",data.plot$variable)
+data.plot$type <- metadata$Sample_Type[match(data.plot$variable, metadata$sampleid)]
+data.plot$type <- factor(data.plot$type, levels = c("Healthy", "Infected", "Bulk"))
+
+
+# Plot
+plot <- ggplot(data = data.plot, aes(x = rowname, y = value, group = variable, col = type)) +
+  geom_line(size = 1) +
+  scale_colour_manual(values = c("#84d1cc", "#07806c", "#969696"), labels = c("Healthy plant", "Infected plant", "Soil")) +
+  theme(axis.title.x = element_blank()) +
+  scale_y_continuous(name = "No. ASVs\n") +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS5A.svg", plot, width = 420, height = 240, units = "mm", dpi = 1200)
+
+
+##########################################################################
+
+
+# Fig. S5B
+# Species accumulation curve: field A, ITS2
+
+metadata <- import_qiime_sample_data("FieldA-ITS2-metadata.txt")
+
+# Data
+data <- import_biom(BIOMfilename = "FieldA-ITS2-repseqtable-fungi-filtered-45-2-taxonomy.biom")
+data <- merge_phyloseq(data, metadata)
+colnames(tax_table(data)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Based on Jaccard, FieldA-41 is an outlier (most likely due to relatively low seq depth)
+# Remove from dataset
+data <- subset_samples(data, Sample_Name != "FieldA-41")
+
+# Need counts table with absolute counts per sample type
+# Samples in rows, ASVs in columns
+data <- data.frame(t(otu_table(data)))
+
+# Create rarefaction curve 
+# All sample types in 1 object
+data.rare <- rarecurve(data, step = 100, col = "blue", cex = 0.6)
+
+# Perform the next trick to make the nested list into dataframe
+# Which is problematic because list lengths are unequal
+# This code deals with that issue
+indx <- sapply(data.rare, length)
+res <- as.data.frame(do.call(rbind,lapply(data.rare, `length<-`,
+                                          max(indx))))
+
+
+res <- t(res)
+
+colnames(res) <- rownames(data) # these are in exact same order, but always check
+res <- data.frame(res)
+rownames(res) <- as.integer(attributes(data.rare[[28]])$Subsample) # take sequences from sample with deepest seq depth
+
+res <- tibble::rownames_to_column(res, var = "rowname")
+
+data.plot <- reshape2::melt(res)
+
+data.plot <- na.omit(data.plot)
+data.plot$rowname <- as.integer(data.plot$rowname)
+
+# Add metadata variables
+data.plot$variable <- gsub("\\.", "-",data.plot$variable)
+data.plot$variable <- sub(
+  "-fastq-gz$",
+  ".fastq.gz",
+  as.character(data.plot$variable)
+)
+
+data.plot$type <- metadata$Sample_Type[match(data.plot$variable, metadata$sampleid)]
+data.plot$type <- factor(data.plot$type, levels = c("Healthy", "Infected", "Bulk"))
+
+
+# Plot
+plot <- ggplot(data = data.plot, aes(x = rowname, y = value, group = variable, col = type)) +
+  geom_line(size = 1) +
+  scale_colour_manual(values = c("#84d1cc", "#07806c", "#969696"), labels = c("Healthy plant", "Infected plant", "Soil")) +
+  theme(axis.title.x = element_blank()) +
+  scale_y_continuous(name = "No. ASVs\n") +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS5B.svg", plot, width = 420, height = 240, units = "mm", dpi = 1200)
+
+
+##########################################################################
+
+
+# Fig. S5C
+# Species accumulation curve: field B, 16S
+
+metadata <- import_qiime_sample_data("FieldB-16S-metadata.txt")
+
+# Data
+data <- import_biom(BIOMfilename = "FieldB-16S-repseqtable-bacteria-filtered-40-4-taxonomy.biom")
+data <- merge_phyloseq(data, metadata)
+colnames(tax_table(data)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Need counts table with absolute counts per sample type
+# Samples in rows, ASVs in columns
+data <- data.frame(t(otu_table(data)))
+
+# Create rarefaction curve 
+# All sample types in 1 object
+data.rare <- rarecurve(data, step = 100, col = "blue", cex = 0.6)
+
+# Perform the next trick to make the nested list into dataframe
+# Which is problematic because list lengths are unequal
+# This code deals with that issue
+indx <- sapply(data.rare, length)
+res <- as.data.frame(do.call(rbind,lapply(data.rare, `length<-`,
+                                          max(indx))))
+
+res <- t(res)
+
+colnames(res) <- rownames(data) # these are in exact same order, but always check
+res <- data.frame(res)
+rownames(res) <- as.integer(attributes(data.rare[[10]])$Subsample) # take sequences from sample with deepest seq depth
+
+res <- tibble::rownames_to_column(res, var = "rowname")
+
+data.plot <- reshape2::melt(res)
+
+data.plot <- na.omit(data.plot)
+data.plot$rowname <- as.integer(data.plot$rowname)
+
+# Add metadata variables
+data.plot$variable <- gsub("\\.", "-",data.plot$variable)
+data.plot$type <- metadata$Sample_Type[match(data.plot$variable, metadata$sampleid)]
+data.plot$type <- factor(data.plot$type, levels = c("Healthy", "Infected", "Bulk"))
+
+
+# Plot
+plot <- ggplot(data = data.plot, aes(x = rowname, y = value, group = variable, col = type)) +
+  geom_line(size = 1) +
+  scale_colour_manual(values = c("#ffb13b", "#7c4900", "#969696"), labels = c("Healthy plant", "Infected plant", "Soil")) +
+  theme(axis.title.x = element_blank()) +
+  scale_y_continuous(name = "No. ASVs\n") +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS5C.svg", plot, width = 420, height = 240, units = "mm", dpi = 1200)
+
+
+##########################################################################
+
+
+# Fig. S5D
+# Species accumulation curve: field B, ITS2
+
+metadata <- import_qiime_sample_data("FieldB-ITS2-metadata-filtered.txt")
+
+# Data
+data <- import_biom(BIOMfilename = "FieldB-ITS2-repseqtable-fungi-180-5-filtered-taxonomy.biom")
+data <- merge_phyloseq(data, metadata)
+colnames(tax_table(data)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Need counts table with absolute counts per sample type
+# Samples in rows, ASVs in columns
+data <- data.frame(t(otu_table(data)))
+
+# Create rarefaction curve 
+# All sample types in 1 object
+data.rare <- rarecurve(data, step = 100, col = "blue", cex = 0.6)
+
+# Perform the next trick to make the nested list into dataframe
+# Which is problematic because list lengths are unequal
+# This code deals with that issue
+indx <- sapply(data.rare, length)
+res <- as.data.frame(do.call(rbind,lapply(data.rare, `length<-`,
+                                          max(indx))))
+
+res <- t(res)
+
+colnames(res) <- rownames(data) # these are in exact same order, but always check
+res <- data.frame(res)
+rownames(res) <- as.integer(attributes(data.rare[[14]])$Subsample) # take sequences from sample with deepest seq depth
+
+res <- tibble::rownames_to_column(res, var = "rowname")
+
+data.plot <- reshape2::melt(res)
+
+data.plot <- na.omit(data.plot)
+data.plot$rowname <- as.integer(data.plot$rowname)
+
+# Add metadata variables
+plot_key <- as.character(data.plot$variable)
+metadata_key <- make.names(as.character(metadata$sampleid))
+
+idx <- match(plot_key, metadata_key)
+
+data.plot$type <- metadata$Sample_Type[idx]
+data.plot$type <- factor(
+  data.plot$type,
+  levels = c("Healthy", "Infected", "Bulk")
+)
+
+
+# Plot
+plot <- ggplot(data = data.plot, aes(x = rowname, y = value, group = variable, col = type)) +
+  geom_line(size = 1) +
+  scale_colour_manual(values = c("#ffb13b", "#7c4900", "#969696"), labels = c("Healthy plant", "Infected plant", "Soil")) +
+  theme(axis.title.x = element_blank()) +
+  scale_y_continuous(name = "No. ASVs\n") +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS5D.svg", plot, width = 420, height = 240, units = "mm", dpi = 1200)
