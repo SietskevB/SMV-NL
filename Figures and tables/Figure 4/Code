@@ -1,3 +1,4 @@
+library(phyloseq) # 1.30.0
 library(dplyr) # 1.0.8
 library(data.table) # 1.14.2
 library(RColorBrewer) # 1.1.2
