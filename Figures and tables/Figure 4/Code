@@ -3,8 +3,6 @@ library(data.table) # 1.14.2
 library(RColorBrewer) # 1.1.2
 library(ggplot2) # 3.4.2
 library(tidyheatmaps) # 0.0.0.9000
-# library(stats)
-# library(rstatix)
 
 theme_set(theme_bw()) #sets background of plots to white with a grid
 theme_set(theme_classic()) #no grid
