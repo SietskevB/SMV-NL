@@ -15,41 +15,6 @@ RNGkind(sample.kind = "Rejection")
 # Fig. 7B
 # SMV disease incidence (% of plants)
 
-# Determined percentages of disease incidence
-# data <- read.table("SMV-late-AMF-1000-data.txt", header = TRUE)
-
-# percentage.mock <- vector()
-# percentage.smv <- vector()
-
-# for (t in data$treatment) {
- # percentage.mock <- c(percentage.mock, (nrow(data[which(data$treatment == t & data$SMV_symptoms == "No"),])/ nrow(data[which(data$treatment == t),])) * 100)
-# }
-
-# for (t in data$treatment) {
- # percentage.smv <- c(percentage.smv, (nrow(data[which(data$treatment == t & data$SMV_symptoms == "Yes"),])/ nrow(data[which(data$treatment == t),])) * 100)
-# }
-
-# percentage.mock <- append(unique(percentage.mock), percentage.mock[1], after = 1)
-# percentage.smv <- append(unique(percentage.smv), percentage.smv[1], after = 1)
-
-# percentage <- c(percentage.mock, percentage.smv)
-
-# Create subset of data to plot disease incidence
-# symptoms <- sort(rep(as.character(unique(data$SMV_symptoms)), times = 4))
-# treatment <- rep(as.character(unique(data$treatment)), times = 2)
-
-# data.inc <- as.data.frame(cbind(as.character(treatment), as.character(symptoms), as.numeric(percentage)))
-# colnames(data.inc) <- c("treatment", "symptoms", "percentage")
-# data.inc$treatment <- factor(data.inc$treatment, levels = c("Mock", "Myc",
-                                                   # "SMV", "Myc_SMV"))
-# data.inc$symptoms <- factor(data.inc$symptoms, levels = c("Yes", "No"))
-# data.inc$percentage <- as.numeric(data.inc$percentage)
-# data.inc <- data.inc[order(data.inc$treatment),]
-
-# Export
-# write.table(data.inc, file = "SMV-late-AMF-1000-disease-incidence-percentages.txt")
-
-# Import data used in figure
 data.inc <- read.table("SMV-late-AMF-1000-disease-incidence-percentages.txt", header = TRUE)
 
 # Subset to relevant treatment groups
