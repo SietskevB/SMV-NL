@@ -81,7 +81,7 @@ ggsave("FigS6B.svg", plot, width =400, height = 280, units = "mm", dpi = 1200)
 ##########################################################################
 
 
-# Fig. S6D
+# Fig. S6C
 # PCoA, field B, 16S, Jaccard, incl. bulk soil
 
 metadata <- import_qiime_sample_data("FieldB-16S-metadata.txt")
