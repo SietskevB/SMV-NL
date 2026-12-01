@@ -1,0 +1,3 @@
+treatment	yes	no
+SMV	23	2
+AMF_SMV	25	5

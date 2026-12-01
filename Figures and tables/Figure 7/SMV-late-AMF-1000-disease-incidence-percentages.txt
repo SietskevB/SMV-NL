@@ -1,0 +1,5 @@
+"treatment" "symptoms" "percentage"
+"SMV" "No" 8
+"SMV" "Yes" 92
+"Myc_SMV" "No" 16.6666666666667
+"Myc_SMV" "Yes" 83.3333333333333
