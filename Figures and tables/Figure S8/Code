@@ -1,0 +1,36 @@
+# R 3.6.1
+
+library("ggplot2") # 3.4.2
+library("rstatix") # 1.1.0
+
+theme_set(theme_bw()) # sets background of plots to white with a grid
+theme_set(theme_classic()) # no grid
+
+RNGkind(sample.kind = "Rejection")
+
+
+##########################################################################
+
+
+# Fig. S8B
+# Mycorrhiza root colonization
+
+data <- read.table("SMV-early-AMF-250-root-colonization.txt", header = TRUE)
+data$Treatment <- factor(data$Treatment, levels = c("Mock", "AMF", "SMV",
+                                                     "AMF_SMV"))
+data$AMF <- factor(data$AMF, levels = c("None", "Hyphae", "Vesicles", "Arbuscules", "Arb_Ves"))
+
+mapcol <- c("#e8e6e4", "#CBD2E7", "#89A2CE", "#1173B2", "#0E3F5C")
+
+plot <- ggplot(data, aes(fill=AMF, y=Percentage, x=Treatment)) + 
+  geom_bar(position="stack", stat="identity") +
+  scale_fill_manual(values = mapcol) +
+  ylab("Percentage (%)")
+
+ggsave(file="FigS8B.svg", plot=plot, width=7, height=8)
+
+# Fisher's exact test
+data.stat <- read.table("SMV-early-AMF-250-root-colonization-fisher-input.txt", header = TRUE)
+data.stat <- textshape::column_to_rownames(data.stat, loc = 1)
+
+rstatix::fisher_test(data.stat, detailed = TRUE, simulate.p.value = TRUE) # simulate if not enough workspace
