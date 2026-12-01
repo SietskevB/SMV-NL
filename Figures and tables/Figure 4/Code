@@ -6,8 +6,6 @@ library(tidyheatmaps) # 0.0.0.9000
 # library(stats)
 # library(rstatix)
 
-setwd("/mnt/scratch/sietske/FieldB")
-
 theme_set(theme_bw()) #sets background of plots to white with a grid
 theme_set(theme_classic()) #no grid
 
