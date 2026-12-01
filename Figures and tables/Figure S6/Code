@@ -1,0 +1,147 @@
+# R 3.6.1
+
+library(phyloseq) # 1.30.0
+library(ggplot2) # 3.3.5
+
+theme_set(theme_bw()) #sets background of plots to white with a grid
+theme_set(theme_classic()) #no grid
+
+RNGkind(sample.kind = "Rejection")
+
+
+##########################################################################
+
+
+# Fig. S6A
+# PCoA, field A, 16S, Jaccard, incl. bulk soil
+
+metadata <- import_qiime_sample_data("FieldA-16S-metadata.txt")
+
+# Data
+feature.bulk.A <- import_biom(BIOMfilename = "FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.biom")
+feature.bulk.A <- merge_phyloseq(feature.bulk.A, metadata)
+colnames(tax_table(feature.bulk.A)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+dist.jac <- phyloseq::distance(feature.bulk.A, "jaccard", binary = TRUE) # presence absence, does not need relative abundance
+ord.jac <- ordinate(feature.bulk.A, "PCoA", dist.jac)
+
+# Plot
+plot <- plot_ordination(feature.bulk.A, ord.jac, type="samples") +
+  geom_point(aes(color=Sample_Type, shape = Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#969696", "#84d1cc", "#07806c"), labels = c("Soil", "Healthy plant", "Infected plant")) +
+  scale_shape_manual(values = c(17, 19, 19),  labels = c("Soil", "Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [21.9%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [13.4%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS6A.svg", plot, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Stats already provided in code for fig. 2
+
+
+##########################################################################
+
+
+# Fig. S6B
+# PCoA, field A, 16S, Bray-Curtis, incl. bulk soil
+
+metadata <- import_qiime_sample_data("FieldA-16S-metadata.txt")
+
+# Data
+feature.bulk.A <- import_biom(BIOMfilename = "FieldA-16S-repseqtable-bacteria-filtered-51-3-taxonomy.biom")
+feature.bulk.A <- merge_phyloseq(feature.bulk.A, metadata)
+colnames(tax_table(feature.bulk.A)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Calculate relative abundances
+feature.rel = transform_sample_counts(feature.bulk.A, function(x) {x/sum(x)})
+
+# Calculate ordination variable with relative data
+ord.bray <- ordinate(feature.rel, "PCoA", "bray")
+
+# Plot
+plot <- plot_ordination(feature.bulk.A, ord.bray, type="samples") +
+  geom_point(aes(color=Sample_Type, shape = Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#969696", "#84d1cc", "#07806c"), labels = c("Soil", "Healthy plant", "Infected plant")) +
+  scale_shape_manual(values = c(17, 19, 19),  labels = c("Soil", "Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [38.4%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [10.8%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS6B.svg", plot, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Stats already provided in code for fig. 2
+
+
+##########################################################################
+
+
+# Fig. S6D
+# PCoA, field B, 16S, Jaccard, incl. bulk soil
+
+metadata <- import_qiime_sample_data("FieldB-16S-metadata.txt")
+
+# Data
+feature.bulk.B <- import_biom(BIOMfilename = "FieldB-16S-repseqtable-bacteria-filtered-40-4-taxonomy.biom")
+feature.bulk.B <- merge_phyloseq(feature.bulk.B, metadata)
+colnames(tax_table(feature.bulk.B)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+dist.jac <- phyloseq::distance(feature.bulk.B, "jaccard", binary = TRUE) # presence absence, does not need relative abundance
+ord.jac <- ordinate(feature.bulk.B, "PCoA", dist.jac)
+
+# Plot
+plot <- plot_ordination(feature.bulk.B, ord.jac, type="samples") +
+  geom_point(aes(color=Sample_Type, shape = Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#969696", "#ffb13b", "#7c4900"), labels = c("Soil", "Healthy plant", "Infected plant")) +
+  scale_shape_manual(values = c(17, 19, 19),  labels = c("Soil", "Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  # xlab ("\nAxis.1 [40.9%]") + # specifically formatted in final figure for spacing with x axis
+  # ylab ("Axis.2 [8.5%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS6C.svg", plot, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Stats already provided in code for fig. 2
+
+
+##########################################################################
+
+
+# Fig. S6D
+# PCoA, field B, 16S, Bray-Curtis, incl. bulk soil
+
+metadata <- import_qiime_sample_data("FieldB-16S-metadata.txt")
+
+# Data
+feature.bulk.B <- import_biom(BIOMfilename = "FieldB-16S-repseqtable-bacteria-filtered-40-4-taxonomy.biom")
+feature.bulk.B <- merge_phyloseq(feature.bulk.B, metadata)
+colnames(tax_table(feature.bulk.B)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+
+# Calculate relative abundances
+feature.rel = transform_sample_counts(feature.bulk.B, function(x) {x/sum(x)})
+
+# Calculate ordination variable with relative data
+ord.bray <- ordinate(feature.rel, "PCoA", "bray")
+
+# Plot
+plot <- plot_ordination(feature.bulk.B, ord.bray, type="samples") +
+  geom_point(aes(color=Sample_Type, shape = Sample_Type), size = 7.5) +
+  scale_colour_manual(values = c("#969696", "#ffb13b", "#7c4900"), labels = c("Soil", "Healthy plant", "Infected plant")) +
+  scale_shape_manual(values = c(17, 19, 19),  labels = c("Soil", "Healthy plant", "Infected plant")) +
+  labs(colour = "Sample Type") +
+  xlab ("\nAxis.1 [40.9%]") + # specifically formatted in final figure for spacing with x axis
+  ylab ("Axis.2 [8.5%] \n") + # specifically formatted in final figure for spacing with y axis
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) + #, legend.position = c(.9,.9), 
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS6D.svg", plot, width =400, height = 280, units = "mm", dpi = 1200)
+
+# Stats already provided in code for fig. 2
