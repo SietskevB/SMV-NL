@@ -1,0 +1,153 @@
+# R 3.6.1
+
+library(ggplot2) # 3.3.5
+library("rstatix") # 1.1.0
+library(colorspace) # 2.1.2
+
+theme_set(theme_bw()) # sets background of plots to white with a grid
+theme_set(theme_classic()) # no grid
+
+RNGkind(sample.kind = "Rejection")
+
+
+##########################################################################
+
+
+# Fig. S11B
+# SMV disease incidence (% of plants)
+
+# Data
+data.inc <- read.table("SMV-early-AMF-250-disease-incidence-percentages.txt", header = TRUE)
+
+# Subset to relevant treatment groups
+sel <- c("SMV", "AMF_SMV")
+data.inc <- data.inc[data.inc$treatment %in% sel,]
+
+# Format variables
+data.inc$treatment <- factor(data.inc$treatment, levels = c("SMV", "AMF_SMV"))
+data.inc$symptoms <- factor(data.inc$symptoms, levels = c("No", "Yes"))
+
+# Plot
+plot <- ggplot(data.inc, aes(fill=symptoms, y=percentage, x=treatment)) + 
+  geom_bar(position="stack", stat="identity") +
+  scale_fill_manual(values = c("#fcdaae", "#a36217")) +
+  ylab("Disease incidence (%)")
+
+ggsave(file="FigS11B-disease-incidence.svg", plot=plot, width=6, height=8)
+
+
+# Fisher's exact test
+data.stat <- read.table("SMV-early-AMF-250-disease-incidence-fisher-input.txt", header = TRUE)
+data.stat <- textshape::column_to_rownames(data.stat, loc = 1)
+
+rstatix::fisher_test(data.stat, detailed = TRUE)
+
+
+
+# SMV disease severity (% of plants)
+data.inc.deg <- read.table("SMV-early-AMF-250-disease-severity.txt", header = TRUE)
+
+data.inc.deg$treatment <- factor(data.inc.deg$treatment, levels = c("Mock", "AMF",
+                                                    "SMV", "AMF_SMV"))
+													
+data.inc.deg$degree_symptoms <- factor(data.inc.deg$degree_symptoms, levels = c("Three", "Two",
+                                                                         "One", "Zero"))
+
+sel <- c("SMV", "AMF_SMV")
+data.sub <- data.inc.deg[data.inc.deg$treatment %in% sel,]																		 
+																		 
+
+# Plot
+plot <- ggplot(data.sub, aes(fill=degree_symptoms, y=percentage, x=treatment)) + 
+  geom_bar(position = position_stack(reverse = TRUE), stat="identity") +
+  scale_fill_manual(values = c("#663d07", "#a36217", "#e8ad6a", "#fcdaae")) +
+  ylab("Disease severity (%)")
+
+ggsave(file="FigS11B-disease-severity.svg", plot=plot, width=7, height=8)
+
+
+# Fisher's exact test
+data <- read.table("SMV-early-AMF-250-disease-severity-fisher-input.txt", header = TRUE)
+data <- textshape::column_to_rownames(data, loc = 1)
+
+rstatix::fisher_test(data, detailed = TRUE, simulate.p.value = TRUE)
+
+
+##########################################################################
+
+
+# Fig. S11C
+# Shoot fresh weight
+
+data <- read.table("SMV-early-AMF-250-data.txt", header = TRUE)
+
+data$Treatment <- factor(data$Treatment, levels = c("Mock", "AMF",
+                                                    "SMV", "AMF_SMV"))
+
+# Shoot fresh weight
+mapcol <- sequential_hcl(4, palette = "Green-Yellow")
+
+plot <- ggplot(data, aes(x = Treatment, y = shoot_weight, fill = Treatment)) +
+  geom_violin() +
+  geom_point(aes(x = Treatment, y = shoot_weight, fill = Treatment),
+             shape= 19, size = 3, position = position_jitterdodge(jitter.width=0.2, dodge.width = 0.8)) +
+  scale_fill_manual(values = mapcol) +
+  scale_y_continuous(limits = c(0, 18), breaks = seq(0, 18, 3)) +
+  ylab("Shoot Weight (g)") +
+  xlab("Treatment") +
+  theme(plot.title = element_text(size = 28, hjust = 0.5),
+        text = element_text(size = 24),
+        legend.key.size = unit(1, "cm"))
+
+ggsave(file="FigS11C-shoot-weight.svg", plot=plot, width=14, height=12)
+
+
+# ANOVA
+res.aov <- aov(shoot_weight ~ AMF * SMV, data = data)
+summary(res.aov)
+
+# Unbalanced design: follow up anova with function from package car()
+car::Anova(res.aov, type = "III") # Type III is recommended
+
+# Check assumptions for ANOVA
+# Based on residuals calculated in ANOVA procedures
+aov.residuals <- residuals(res.aov)
+shapiro.test(x = aov.residuals)
+
+# Post hoc for ANOVA
+# Tukey HSD
+TukeyHSD(res.aov)
+
+
+# Root fresh weight
+mapcol <- sequential_hcl(4, palette = "Red-Yellow")
+
+plot <- ggplot(data, aes(x = Treatment, y = root_weight, fill = Treatment)) +
+  geom_violin() +
+  geom_point(aes(x = Treatment, y = root_weight, fill = Treatment),
+             shape= 19, size = 3, position = position_jitterdodge(jitter.width=0.2, dodge.width = 0.8)) +
+  scale_fill_manual(values = mapcol) +
+  scale_y_continuous(limits = c(0, 15), breaks = seq(0, 15, 3)) +
+  ylab("Root Weight (g)") +
+  xlab("Treatment") +
+  theme(plot.title = element_text(size = 28, hjust = 0.5),
+        text = element_text(size = 24),
+        legend.key.size = unit(1, "cm"))
+
+ggsave(file="FigS11C-root-weight.svg", plot=plot, width=14, height=12)
+
+
+# ANOVA
+res.aov <- aov(root_weight ~ AMF * SMV, data = data)
+summary(res.aov)
+
+# Unbalanced design: follow up anova with function from package car()
+car::Anova(res.aov, type = "III") # Type III is recommended
+
+# Check assumptions for ANOVA
+# Based on residuals calculated in ANOVA procedures
+aov.residuals <- residuals(res.aov)
+shapiro.test(x = aov.residuals)
+
+# Tukey HSD
+TukeyHSD(res.aov)
