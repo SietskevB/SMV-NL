@@ -1,0 +1,3 @@
+Treatment	None	Hyphae	Arb_Ves	Arbuscules	Vesicles
+AMF_SMV	17	19	37	13	1
+AMF	17	21	40	22	0

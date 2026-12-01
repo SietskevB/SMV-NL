@@ -1,0 +1,11 @@
+AMF	Treatment	Percentage
+Hyphae	AMF	21
+Arbuscules	AMF	22
+Arb_Ves	AMF	40
+Vesicles	AMF	0
+None	AMF	17
+Hyphae	AMF_SMV	19
+Arbuscules	AMF_SMV	13
+Arb_Ves	AMF_SMV	37
+Vesicles	AMF_SMV	1
+None	AMF_SMV	30
