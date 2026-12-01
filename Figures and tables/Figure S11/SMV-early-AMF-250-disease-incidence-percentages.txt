@@ -1,0 +1,9 @@
+treatment	symptoms	percentage
+Mock	No	100
+Mock	Yes	0
+AMF	No	100
+AMF	Yes	0
+SMV	No	8
+SMV	Yes	92
+AMF_SMV	No	6
+AMF_SMV	Yes	94

@@ -1,0 +1,3 @@
+treatment	zero	one	two	three
+SMV	2	9	12	2
+AMF_SMV	2	10	14	8
