@@ -1,0 +1,167 @@
+# R 3.6.1
+
+library("ggplot2") # 3.4.2
+
+theme_set(theme_bw()) #sets background of plots to white with a grid
+theme_set(theme_classic()) #no grid
+
+RNGkind(sample.kind = "Rejection")
+
+
+##########################################################################
+
+
+# Fig. S4A
+# Sample read depth: field A, 16S
+
+data <- read.table("FieldA-16S-read-depth.txt", header = TRUE)
+
+
+# Plot
+plot <- ggplot(data, aes(x = treatment, y = count, fill = treatment)) +
+  geom_violin() +
+  scale_fill_manual(name = "Sample Type", 
+                    labels = c("Healthy", "Infected"),
+                    values= c("#84d1cc", "#07806c")) +
+  geom_jitter(shape = 19, size= 5, position = position_jitter(0.07)) +
+  theme(axis.title.x = element_blank()) +
+  ylab ("No. reads per sample\n") +
+  scale_y_continuous(labels = scales::label_comma(),
+                     limits = c(0, 210000)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS4A.svg", plot, width = 320, height = 280, units = "mm", dpi = 1200)
+
+
+# Check data distribution
+qqplot(data$count[which(data$treatment == "Healthy")],
+       data$count[which(data$treatment == "Infected")])
+
+# Also check Shapiro Wilk
+shapiro.test(data$count)
+
+# Non-parametric alternative for t-test
+# Mann Whitney Wilcoxon
+wilcox.test(x = data$count[which(data$treatment == "Healthy")],
+            y = data$count[which(data$treatment== "Infected")])
+
+
+##########################################################################
+
+
+# Fig. S4B
+# Sample read depth: field A, ITS2
+
+data <- read.table("FieldA-ITS2-read-depth.txt", header = TRUE)
+
+data.sub <- data[data$treatment != "Bulk",]
+
+# Plot
+plot <- ggplot(data.sub, aes(x = treatment, y = count, fill = treatment)) +
+  geom_violin() +
+  scale_fill_manual(name = "Sample Type", 
+                    labels = c("Healthy", "Infected"),
+                    values= c("#84d1cc", "#07806c")) +
+  geom_jitter(shape = 19, size= 5, position = position_jitter(0.07)) +
+  theme(axis.title.x = element_blank()) +
+  ylab ("No. reads per sample\n") +
+  scale_y_continuous(labels = scales::label_comma(),
+                     breaks = seq(from = 0, to = 200000, by = 50000), limits = c(0, 200000)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS4B.svg", plot, width = 320, height = 280, units = "mm", dpi = 1200)
+
+
+# Check data distribution
+qqplot(data.sub$count[which(data.sub$treatment == "Healthy")],
+       data.sub$count[which(data.sub$treatment == "Infected")])
+
+# Also check Shapiro Wilk
+shapiro.test(data.sub$count)
+
+# Non-parametric alternative for t-test
+# Mann Whitney Wilcoxon
+wilcox.test(x = data.sub$count[which(data.sub$treatment == "Healthy")],
+            y = data.sub$count[which(data.sub$treatment== "Infected")])
+
+
+##########################################################################
+
+
+# Fig. S4C
+# Sample read depth: field B, 16S
+
+data <- read.table("FieldB-16S-read-depth.txt", header = TRUE)
+
+# Plot
+plot <- ggplot(data, aes(x = treatment, y = count, fill = treatment)) +
+  geom_violin() +
+  scale_fill_manual(name = "Sample Type", 
+                    labels = c("Healthy", "Infected"),
+                    values= c("#ffb13b", "#8e4a00")) +
+  geom_jitter(shape = 19, size= 5, position = position_jitter(0.07)) +
+  theme(axis.title.x = element_blank()) +
+  ylab ("No. reads per sample\n") +
+  scale_y_continuous(labels = scales::label_comma(),
+                     limits = c(0, 330000)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS4C.svg", plot, width = 320, height = 280, units = "mm", dpi = 1200)
+
+
+# Check data distribution
+qqplot(data$count[which(data$treatment == "Healthy")],
+       data$count[which(data$treatment == "Infected")])
+
+# Also check Shapiro Wilk
+shapiro.test(data$count)
+
+# Non-parametric alternative for t-test
+# Mann Whitney Wilcoxon
+wilcox.test(x = data$count[which(data$treatment == "Healthy")],
+            y = data$count[which(data$treatment== "Infected")])
+
+
+##########################################################################
+
+
+# Fig. S4D
+# Sample read depth: field B, ITS2
+
+data <- read.table("FieldB-ITS2-read-depth.txt", header = TRUE)
+
+# Plot
+plot <- ggplot(data, aes(x = treatment, y = count, fill = treatment)) +
+  geom_violin() +
+  scale_fill_manual(name = "Sample Type", 
+                    labels = c("Healthy", "Infected"),
+                    values= c("#ffb13b", "#8e4a00")) +
+  geom_jitter(shape = 19, size= 5, position = position_jitter(0.07)) +
+  theme(axis.title.x = element_blank()) +
+  ylab ("No. reads per sample\n") +
+  scale_y_continuous(labels = scales::label_comma(),
+                     breaks = seq(from = 0, to = 200000, by = 50000), limits = c(0, 220000)) +
+  theme(legend.text = element_text(size = 28), legend.box.margin = margin(0, 0, 0, 2, "cm")) +
+  theme(text = element_text(size = 28)) +
+  theme(axis.text = element_text(size = 28))
+
+ggsave("FigS4D.svg", plot, width = 320, height = 280, units = "mm", dpi = 1200)
+
+
+# Check data distribution
+qqplot(data$count[which(data$treatment == "Healthy")],
+       data$count[which(data$treatment == "Infected")])
+
+# Also check Shapiro Wilk
+shapiro.test(data$count)
+
+# Non-parametric alternative for t-test
+# Mann Whitney Wilcoxon
+wilcox.test(x = data$count[which(data$treatment == "Healthy")],
+            y = data$count[which(data$treatment== "Infected")])
