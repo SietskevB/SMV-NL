@@ -95,8 +95,6 @@ data.filt2 <- subset(data.filt, data.filt$ANCOM < 0.05 | data.filt$DESeq2 < 0.05
 
 
 # Filtered for features only detected by ANCOM, marked as structural zero 
-# CHECK IF FEATURES NOT DETECTED BY ANCOM (NA) ARE NOT FILTERED OUT
-# Hence the (data.filt$DESeq2 > 0.05) part
 data.filt2 <- filter(data.filt2, (data.filt2$Struczero == "Yes" & (data.filt2$Fisher < 0.05 | data.filt2$Simper < 0.05 | 
                                                                      data.filt2$DESeq2 < 0.05 | data.filt2$Spearman < 0.05) |
                                     (data.filt2$Struczero == "No") |
