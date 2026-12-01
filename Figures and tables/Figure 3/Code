@@ -15,12 +15,12 @@ feature.bulk.A <- import_biom(BIOMfilename = "FieldA-ITS2-repseqtable-fungi-filt
 feature.bulk.A <- merge_phyloseq(feature.bulk.A, metadata.A)
 colnames(tax_table(feature.bulk.A)) <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species")
 
-# Based on Jaccard, FieldB-41 is an outlier (most likely due to relatively low seq depth)
+# Based on Jaccard, FieldA-41 is an outlier (most likely due to relatively low seq depth)
 # Remove from dataset
-feature.bulk.A <- subset_samples(feature.bulk.A, Sample_Name != "FieldB-41")
+feature.bulk.A <- subset_samples(feature.bulk.A, Sample_Name != "FieldA-41")
 
 # Without bulk
-feature.nb.A <- subset_samples(feature.bulk.A, Sample_Type != "Bulk")
+feature.nb.A <- subset_samples(feature.bulk.A, Sample_Type != "Soil")
 
 
 # Data: field B, ITS2
